@@ -163,6 +163,52 @@ const onScroll = () => {
 onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
 
+/* Появление блоков при скролле: плавный подъём + каскад, один раз */
+const revealSingles = $$('[data-reveal]');
+const revealGroups = $$('[data-reveal-group]');
+revealGroups.forEach((g) => {
+  const step = Number(g.dataset.stagger) || 80;
+  [...g.children].forEach((child, i) => child.style.setProperty('--rd', (i * step) + 'ms'));
+});
+const revealTargets = [...revealSingles, ...revealGroups];
+if (reducedMotion || !('IntersectionObserver' in window)) {
+  revealSingles.forEach((el) => el.classList.add('revealed', 'reveal-done'));
+  revealGroups.forEach((g) => {
+    g.classList.add('revealed');
+    [...g.children].forEach((c) => c.classList.add('reveal-done'));
+  });
+} else {
+  revealTargets.forEach((el) => {
+    el.addEventListener('animationend', (e) => {
+      if (e.animationName && e.animationName.indexOf('reveal') === 0) {
+        e.target.classList.add('reveal-done');
+      }
+    });
+  });
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('revealed');
+      revealObserver.unobserve(en.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+  revealTargets.forEach((el) => revealObserver.observe(el));
+  /* Страховка: у самого низа страницы показываем всё, что ещё скрыто,
+     чтобы последний блок никогда не оставался невидимым */
+  const revealAtBottom = () => {
+    if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 4) return;
+    revealTargets.forEach((el) => {
+      if (!el.classList.contains('revealed')) {
+        el.classList.add('revealed');
+        revealObserver.unobserve(el);
+      }
+    });
+    window.removeEventListener('scroll', revealAtBottom);
+  };
+  window.addEventListener('scroll', revealAtBottom, { passive: true });
+  revealAtBottom();
+}
+
 async function copyText(txt) {
   try {
     await navigator.clipboard.writeText(txt);

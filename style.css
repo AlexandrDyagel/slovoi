@@ -39,6 +39,18 @@ svg{display:block}
 .container{max-width:1160px;margin:0 auto;padding:0 26px;position:relative;z-index:1}
 .skip-link{position:absolute;left:16px;top:-64px;z-index:100;padding:10px 16px;border-radius:10px;background:var(--accent);color:#180B07;font-size:13px;font-weight:800;transition:top .2s}
 .skip-link:focus{top:12px}
+/* появление блоков при скролле */
+.js [data-reveal],.js [data-reveal-group] > *{opacity:0}
+.js [data-reveal].revealed{animation:revealUp .85s cubic-bezier(.22,.61,.36,1) both;animation-delay:var(--rd,0s)}
+.js [data-reveal="left"].revealed{animation-name:revealLeft}
+.js [data-reveal="right"].revealed{animation-name:revealRight}
+.js [data-reveal="scale"].revealed{animation-name:revealScale}
+.js [data-reveal-group].revealed > *{animation:revealUp .75s cubic-bezier(.22,.61,.36,1) both;animation-delay:var(--rd,0s)}
+.js [data-reveal].reveal-done,.js [data-reveal-group] > .reveal-done{animation:none;opacity:1}
+@keyframes revealUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+@keyframes revealLeft{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes revealRight{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes revealScale{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 /* header */
 .topbar{position:fixed;inset:0 0 auto 0;z-index:50;border-bottom:1px solid transparent;transition:background .25s,border-color .25s,backdrop-filter .25s}
 .topbar.scrolled{background:rgba(11,11,17,.76);border-bottom-color:var(--line-soft);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -105,8 +117,7 @@ svg{display:block}
 .cta-row{display:flex;justify-content:center;gap:11px;flex-wrap:wrap}
 .cta-note{margin-top:14px;font-family:var(--font-m);font-size:10.5px;letter-spacing:.06em;color:var(--muted-2)}
 /* console demo */
-.console-wrap{position:relative;margin-top:62px;width:100%;max-width:760px;animation:consoleIn .75s cubic-bezier(.2,.7,.3,1) both;animation-delay:.15s}
-@keyframes consoleIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.console-wrap{position:relative;margin-top:62px;width:100%;max-width:760px}
 .demo-card{position:relative;z-index:1;width:100%;text-align:left;color:var(--ink);border-radius:24px;border:1px solid var(--line);background:linear-gradient(170deg,rgba(255,255,255,.075),rgba(255,255,255,.025) 55%,rgba(255,90,54,.045));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:24px 24px 20px;box-shadow:0 34px 80px -42px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.1);transform:rotate(-1.3deg);animation:floaty 7s 1s ease-in-out infinite}
 @keyframes floaty{50%{transform:rotate(-1.3deg) translateY(-9px)}}
 .demo-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
@@ -309,4 +320,5 @@ h2 .dot{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}
 *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.1s !important}
+.js [data-reveal],.js [data-reveal-group] > *{opacity:1 !important;animation:none !important}
 }

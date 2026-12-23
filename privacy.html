@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js');</script>
 <title>Политика конфиденциальности — Слово и точка.</title>
 <meta name="description" content="Как «Слово и точка.» обрабатывает данные: локальное распознавание речи, свой сервер, хранение настроек на устройстве и аналитика на сайте.">
 <meta name="robots" content="index, follow">
@@ -44,12 +45,12 @@
 
 <main class="legal">
   <div class="container">
-    <div class="legal-head">
+    <div class="legal-head" data-reveal>
       <p class="kicker">Документы</p>
       <h1>Политика конфиденциальности<span class="dot">.</span></h1>
       <p class="legal-date">Редакция от 23 декабря 2026 года · действует для сайта slovoi.ru и приложения «Слово и точка.»</p>
     </div>
-    <div class="legal-body">
+    <div class="legal-body" data-reveal-group data-stagger="80">
       <section class="legal-card">
         <h2>1. Кто мы</h2>
         <p>«Слово и точка.» — приложение для голосового ввода текста (кнопка-надиктовка) для Windows и Android, которое разрабатывает команда проекта. Оператором данных сайта slovoi.ru является команда проекта «Слово и точка.». Связаться с нами можно через раздел Issues на GitHub: <a href="https://github.com/AlexandrDyagel/slovoi-releases/issues" target="_blank" rel="noopener">github.com/AlexandrDyagel/slovoi-releases/issues</a>.</p>
@@ -109,6 +110,48 @@
   var onScroll = function () { topbar.classList.toggle('scrolled', window.scrollY > 8); };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+
+  var singles = [].slice.call(document.querySelectorAll('[data-reveal]'));
+  var groups = [].slice.call(document.querySelectorAll('[data-reveal-group]'));
+  groups.forEach(function (g) {
+    var step = Number(g.getAttribute('data-stagger')) || 80;
+    [].forEach.call(g.children, function (child, i) { child.style.setProperty('--rd', (i * step) + 'ms'); });
+  });
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var targets = singles.concat(groups);
+  if (reduced || !('IntersectionObserver' in window)) {
+    singles.forEach(function (el) { el.classList.add('revealed', 'reveal-done'); });
+    groups.forEach(function (g) {
+      g.classList.add('revealed');
+      [].forEach.call(g.children, function (c) { c.classList.add('reveal-done'); });
+    });
+    return;
+  }
+  targets.forEach(function (el) {
+    el.addEventListener('animationend', function (e) {
+      if (e.animationName && e.animationName.indexOf('reveal') === 0) e.target.classList.add('reveal-done');
+    });
+  });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('revealed');
+      io.unobserve(en.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+  targets.forEach(function (el) { io.observe(el); });
+  var atBottom = function () {
+    if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 4) return;
+    targets.forEach(function (el) {
+      if (!el.classList.contains('revealed')) {
+        el.classList.add('revealed');
+        io.unobserve(el);
+      }
+    });
+    window.removeEventListener('scroll', atBottom);
+  };
+  window.addEventListener('scroll', atBottom, { passive: true });
+  atBottom();
 })();
 </script>
 </body>
