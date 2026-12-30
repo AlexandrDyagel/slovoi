@@ -5,7 +5,8 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  remove(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 
 let toastTimer;
@@ -17,10 +18,89 @@ function toast(text) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
+const CONSENT_KEY = 'sit-analytics-consent';
+let analyticsConsent = store.get(CONSENT_KEY);
+if (analyticsConsent !== 'granted' && analyticsConsent !== 'denied') analyticsConsent = null;
+
+function clearAnalyticsCookies() {
+  try {
+    const host = location.hostname;
+    const domains = ['', host, '.' + host, '.' + host.replace(/^www\./, '')];
+    const names = document.cookie.split(';')
+      .map((part) => part.split('=')[0].trim())
+      .filter(Boolean);
+    names.forEach((name) => {
+      if (!/^(_ga|_gid|_gat|_ym_|yandex|yuidss$|ymex$|yabs-sid$|i$)/i.test(name)) return;
+      domains.forEach((domain) => {
+        document.cookie = name + '=; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' +
+          (domain ? '; domain=' + domain : '');
+      });
+    });
+  } catch (e) {}
+}
+
+function hideCookieBanner() {
+  const banner = $('#cookieBanner');
+  if (banner) banner.hidden = true;
+}
+
+function showCookieBanner() {
+  const banner = $('#cookieBanner');
+  if (banner) banner.hidden = false;
+}
+
+function setAnalyticsConsent(granted) {
+  analyticsConsent = granted ? 'granted' : 'denied';
+  store.set(CONSENT_KEY, analyticsConsent);
+  if (granted) {
+    if (typeof window.sitLoadAnalytics === 'function') window.sitLoadAnalytics();
+    toast('Аналитика включена');
+  } else {
+    clearAnalyticsCookies();
+    toast('Аналитика отключена');
+  }
+  hideCookieBanner();
+}
+
+function initAnalyticsConsent() {
+  if (new URLSearchParams(location.search).get('cookie-settings') === '1') {
+    analyticsConsent = null;
+    store.remove(CONSENT_KEY);
+    clearAnalyticsCookies();
+    try {
+      history.replaceState(null, '', location.pathname + location.hash);
+    } catch (e) {}
+  }
+  if (analyticsConsent === 'granted') {
+    if (typeof window.sitLoadAnalytics === 'function') window.sitLoadAnalytics();
+    hideCookieBanner();
+  } else if (analyticsConsent === 'denied') {
+    hideCookieBanner();
+  } else {
+    showCookieBanner();
+  }
+  const accept = $('#cookieAccept');
+  if (accept) accept.addEventListener('click', () => setAnalyticsConsent(true));
+  const reject = $('#cookieReject');
+  if (reject) reject.addEventListener('click', () => setAnalyticsConsent(false));
+  $$('[data-cookie-settings]').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      analyticsConsent = null;
+      store.remove(CONSENT_KEY);
+      clearAnalyticsCookies();
+      location.reload();
+    });
+  });
+}
+
+initAnalyticsConsent();
+
 const YM_ID = Number(window.YM_COUNTER_ID) || 0;
 const GA_ID = window.GA_MEASUREMENT_ID || '';
 const GTM_ID = window.GTM_CONTAINER_ID || '';
 function trackGoal(name) {
+  if (analyticsConsent !== 'granted') return;
   if (YM_ID && typeof window.ym === 'function') window.ym(YM_ID, 'reachGoal', name);
   if (!GA_ID && !GTM_ID) return;
   let gaName = name;

@@ -38,11 +38,14 @@
 
 <script>
 /* Аналитика: впишите свои ID. Метрика — число, GA4 — 'G-…', GTM — 'GTM-…'.
-   Пустые значения = аналитика отключена, сайт работает как обычно. */
+   Пустые значения = аналитика отключена. Счётчики запускаются только после
+   явного согласия пользователя в баннере cookie. */
 window.YM_COUNTER_ID = 115248126;
 window.GA_MEASUREMENT_ID = 'G-185J8DZ5WC';
 window.GTM_CONTAINER_ID = '';
-(function () {
+window.sitLoadAnalytics = function () {
+  if (window.__sitAnalyticsLoaded) return;
+  window.__sitAnalyticsLoaded = true;
   var ymId = Number(window.YM_COUNTER_ID) || 0;
   var gaId = window.GA_MEASUREMENT_ID || '';
   var gtmId = window.GTM_CONTAINER_ID || '';
@@ -71,7 +74,7 @@ window.GTM_CONTAINER_ID = '';
     g.async = 1; g.src = 'https://www.googletagmanager.com/gtm.js?id=' + gtmId;
     document.head.appendChild(g);
   }
-})();
+};
 </script>
 
 <script type="application/ld+json">
@@ -102,7 +105,7 @@ window.GTM_CONTAINER_ID = '';
       "description": "Скажите фразу — «Слово и точка.» превратит голос в текст с пунктуацией прямо в активном поле. Офлайн-модель без ключа, русский и английский.",
       "isPartOf": { "@id": "https://slovoi.ru/#website" },
       "inLanguage": "ru",
-      "dateModified": "2026-12-23",
+      "dateModified": "2026-12-30",
       "primaryImageOfPage": { "@type": "ImageObject", "url": "https://slovoi.ru/og-image.png", "width": 1200, "height": 630 }
     },
     {
@@ -471,11 +474,26 @@ window.GTM_CONTAINER_ID = '';
     <span>© 2026 Слово и точка. — голосовая диктовка</span>
     <div class="footer-links">
       <a href="privacy.html">Политика конфиденциальности</a>
+      <button type="button" class="footer-cookie-btn" data-cookie-settings>Настройки cookie</button>
       <a href="https://github.com/AlexandrDyagel/slovoi-releases" target="_blank" rel="noopener">GitHub</a>
       <a href="#download">Скачать</a>
     </div>
   </div>
 </footer>
+
+<div class="cookie-banner" id="cookieBanner" role="dialog" aria-modal="false" aria-labelledby="cookieTitle" aria-describedby="cookieText" hidden>
+  <div class="cookie-banner-inner">
+    <div class="cookie-copy">
+      <p class="cookie-kicker">Cookies и аналитика</p>
+      <h2 id="cookieTitle">Аналитика — только с вашего согласия</h2>
+      <p id="cookieText">Мы используем Яндекс.Метрику и Google Analytics, чтобы понимать, какие разделы сайта полезны. Счётчики включатся только после нажатия «Принять аналитику». Подробнее — в <a href="privacy.html">политике конфиденциальности</a>.</p>
+    </div>
+    <div class="cookie-actions">
+      <button type="button" class="btn btn-ghost cookie-btn" id="cookieReject">Только необходимые</button>
+      <button type="button" class="btn btn-primary cookie-btn" id="cookieAccept">Принять аналитику</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span class="tdot" aria-hidden="true"></span><span id="toastText"></span></div>
 </body>
