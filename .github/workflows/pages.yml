@@ -16,6 +16,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check runner
+        run: echo "Runner works"
+
   deploy:
     environment:
       name: github-pages
